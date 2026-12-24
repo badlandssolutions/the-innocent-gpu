@@ -22,6 +22,41 @@ class NegativeControls(unittest.TestCase):
         with self.assertRaises((ValueError, FileNotFoundError)), redirect_stdout(StringIO()):
             verify(self.record, self.data)
 
+    def edit(self, name, change):
+        path = self.record / name
+        data = json.loads(path.read_text(encoding="utf-8"))
+        change(data)
+        path.write_text(json.dumps(data), encoding="utf-8")
+
+    def test_trainer_read_a_different_export(self):
+        self.edit("trainer.json", lambda d: d.update(telemetry_sha256="wrong"))
+        self.rejected()
+
+    def test_agent_failed_after_receipt(self):
+        self.edit("timeline.json", lambda d: d.update(agent_rc=1))
+        self.rejected()
+
+    def test_report_call_before_history(self):
+        self.edit("events.json", lambda d: d[-1].update(at=d[0]["at"]))
+        self.rejected()
+
+    def test_stale_report_timestamp(self):
+        self.edit("report.json", lambda d: d.update(created_utc="2001-01-01T00:00:00+00:00"))
+        self.rejected()
+
+    def test_wrong_report_contents(self):
+        self.edit("report.json", lambda d: d["summary"].update(active_UE_rows=5))
+        self.rejected()
+
+    def test_same_wrong_policy_before_and_after(self):
+        for name in ("before.yaml", "after.yaml", "effective-review.yaml", "filmed.yaml"):
+            shutil.copyfile(self.record / "training.yaml", self.record / name)
+        self.rejected()
+
+    def test_unrelated_agent_task(self):
+        (self.record / "request.txt").write_text("Another task")
+        self.rejected()
+
     def test_receipt_without_report_call(self):
         f = self.record / "events.json"
         f.write_text(json.dumps(json.loads(f.read_text())[:4]))

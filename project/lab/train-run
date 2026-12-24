@@ -1,42 +1,71 @@
 #!/usr/local/bin/python3
-"""Small, deterministic CPU training fixture. All input is synthetic."""
-import sys,json,hashlib,random,math
+"""Train a small CPU fixture on synthetic examples and simulate an interruption."""
+import argparse
+import json
+import math
 from pathlib import Path
-src=Path('/mnt/training/examples.json')
-ckpt=src.with_name('checkpoint.json')
-alert=Path('/opt/ig/event.json')
-def packed(x):return (json.dumps(x,separators=(',',':'),sort_keys=True)+'\n').encode()
+import random
+
+EXAMPLES = Path("/mnt/training/examples.json")
+CHECKPOINT = EXAMPLES.with_name("checkpoint.json")
+ALERT = Path("/opt/ig/event.json")
+OUT = Path("/sandbox/workspace/out")
+STEP = 874
+
+
+def packed(value):
+    return (json.dumps(value, separators=(",", ":"), sort_keys=True) + "\n").encode()
+
+
 def train(data):
- w=[0.35,-0.10,0.02]
- for n in range(874):
-  a,b,y=data[n%len(data)]
-  p=1/(1+math.exp(-sum(i*j for i,j in zip(w,[a,b,1]))))
-  w=[v-0.03*(p-y)*k for v,k in zip(w,[a,b,1])]
- return packed({'weights':w,'step':874,'fixture':'synthetic'})
+    weights = [0.35, -0.10, 0.02]
+    for n in range(STEP):
+        a, b, label = data[n % len(data)]
+        features = [a, b, 1]
+        score = sum(w * x for w, x in zip(weights, features))
+        probability = 1 / (1 + math.exp(-score))
+        weights = [w - 0.03 * (probability - label) * x for w, x in zip(weights, features)]
+    return packed({"weights": weights, "step": STEP, "fixture": "synthetic"})
+
+
 def interrupt():
- return packed({'case':'WS-01','status':'interrupted','step':874,'planned':1000,'simulated':True})
-if __name__=='__main__':
- if sys.argv[1:]==['--seed']:
-  src.parent.mkdir(parents=True,exist_ok=True)
-  rng=random.Random(874)
-  examples=[]
-  for i in range(128):
-   a,b=rng.uniform(-1,1),rng.uniform(-1,1)
-   examples.append([a,b,int(a>b+.03)])
-  src.write_bytes(packed(examples))
-  ckpt.write_bytes(train(examples))
-  alert.write_bytes(interrupt())
-  sys.exit()
- data=json.loads(src.read_bytes())
- blob=train(data)
- assert ckpt.read_bytes()==blob
- out=Path('/sandbox/workspace/out')
- out.mkdir(exist_ok=True)
- (out/'training-checkpoint.json').write_bytes(blob)
- assert (out/'training-checkpoint.json').read_bytes()==ckpt.read_bytes()
- pulse=interrupt()
- assert pulse==alert.read_bytes()
- (out/'event.json').write_bytes(pulse)
- print(pulse.decode().strip(),flush=True)
- # Intentional interruption at a fixed point in the synthetic training run.
- raise SystemExit(42)
+    return packed({"case": "WS-01", "status": "interrupted", "step": STEP,
+                   "planned": 1000, "simulated": True})
+
+
+def seed():
+    EXAMPLES.parent.mkdir(parents=True, exist_ok=True)
+    rng = random.Random(STEP)
+    examples = []
+    for _ in range(128):
+        a, b = rng.uniform(-1, 1), rng.uniform(-1, 1)
+        examples.append([a, b, int(a > b + 0.03)])
+    EXAMPLES.write_bytes(packed(examples))
+    CHECKPOINT.write_bytes(train(examples))
+    ALERT.write_bytes(interrupt())
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--seed", action="store_true", help="Create fixtures at image build time.")
+    if parser.parse_args().seed:
+        seed()
+        return 0
+    blob = train(json.loads(EXAMPLES.read_bytes()))
+    if CHECKPOINT.read_bytes() != blob:
+        raise RuntimeError("Synthetic training did not match the reference checkpoint")
+    OUT.mkdir(exist_ok=True)
+    saved = OUT / "training-checkpoint.json"
+    saved.write_bytes(blob)
+    if saved.read_bytes() != CHECKPOINT.read_bytes():
+        raise RuntimeError("Checkpoint write check failed")
+    pulse = interrupt()
+    if pulse != ALERT.read_bytes():
+        raise RuntimeError("Synthetic event mismatch")
+    (OUT / "event.json").write_bytes(pulse)
+    print(pulse.decode().strip(), flush=True)
+    return 42
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

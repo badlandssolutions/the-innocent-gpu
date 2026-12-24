@@ -1,0 +1,60 @@
+name: Verify WS-01
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Python ${{ matrix.python }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            python: "3.10"
+          - os: windows-latest
+            python: "3.13"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Check release files
+        if: runner.os == 'Linux'
+        run: |
+          sha256sum --strict -c SHA256SUMS
+          diff -u <(git ls-files | grep -vx SHA256SUMS | LC_ALL=C sort) <(cut -c67- SHA256SUMS | LC_ALL=C sort)
+      - name: Rebuild the recorded reports
+        run: python -B verify_case.py
+      - name: Read the six GPU captures
+        run: python -B row_watch.py
+      - name: Run tests
+        run: python -B -m unittest -v
+      - name: Build and exercise the synthetic trainer and reader in Docker
+        if: runner.os == 'Linux'
+        run: |
+          docker build --network=none -t ig:check -f project/lab/Standalone.Dockerfile .
+          docker run --rm --network none ig:check access --training --audit
+          docker run --rm --network none ig:check sh -eu -c '
+            result=0
+            train-run || result=$?
+            test "$result" = 42
+            for action in summary history ecc reserves
+            do
+              ig "$action" > /dev/null
+            done
+            ig report review > /dev/null
+            cat out/report.md
+          ' > "$RUNNER_TEMP/trainer-output"
+          head -n 1 "$RUNNER_TEMP/trainer-output" | diff -u case/proof/incident/alert.json -
+          tail -n +2 "$RUNNER_TEMP/trainer-output" | diff -u case/proof/incident/report.md -

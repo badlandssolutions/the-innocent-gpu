@@ -53,9 +53,33 @@ class RowWatchTests(unittest.TestCase):
         self.assertIn("Check the pending", output)
 
     def test_invalid_export(self):
-        for text in ["", "a,b\n1,2", self.sample.replace(", 188,", ", -1,")]:
+        for text in ["", "a,b\n1,2", self.sample.replace(", 188,", ", -1,"),
+                     self.sample.replace(self.row["name"], ""),
+                     self.sample.replace(self.row["timestamp"], "undated")]:
             with self.assertRaises(ValueError):
                 rw.parse(text)
+
+    def test_overlapping_exports_are_counted_once(self):
+        later = rw.load_export(rw.ROOT / "case/input/08_later.csv")[0]
+        self.assertEqual(rw.series([later, self.row, later.copy()]), [self.row, later])
+
+    def test_ambiguous_measurements(self):
+        for change in ({"name": "A different GPU"}, {"remapped_rows.uncorrectable": "5"}):
+            with self.assertRaises(ValueError):
+                rw.series([self.row, {**self.row, **change}])
+
+    def test_driver_error(self):
+        error = subprocess.CompletedProcess([], 1, stderr="Field unavailable\n")
+        with patch("row_watch.subprocess.run", return_value=error):
+            with self.assertRaisesRegex(ValueError, "Field unavailable"):
+                rw.capture(0)
+
+    def test_single_live_gpu_only(self):
+        sample = self.sample + "\n" + self.sample.splitlines()[1]
+        ok = subprocess.CompletedProcess([], 0, stdout=sample)
+        with patch("row_watch.subprocess.run", return_value=ok):
+            with self.assertRaisesRegex(ValueError, "exactly one GPU"):
+                rw.capture(0)
 
     def test_csv_round_trip(self):
         stream = io.StringIO()

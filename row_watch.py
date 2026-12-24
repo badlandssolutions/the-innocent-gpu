@@ -32,6 +32,9 @@ def parse(text):
         if None in raw or None in raw.values():
             raise ValueError("Incomplete or misaligned CSV record.")
         row = {k: raw[k].strip() for k in FIELDS}
+        if row["name"] in {"", "N/A", "[N/A]"}:
+            raise ValueError("Missing GPU model.")
+        stamp(row)
         for k in COUNTERS + HIST:
             v = row[PREFIX + k]
             if not v.isdecimal() and v not in {"N/A", "[N/A]", ""}:
@@ -71,6 +74,21 @@ def load_export(path):
 
 def number(value):
     return int(value) if value.isdecimal() else None
+
+
+def series(rows):
+    """Merge overlapping exports without inventing an order for conflicting samples."""
+    if len({r["name"] for r in rows}) != 1:
+        raise ValueError("GPU models differ. Compare readings from one device.")
+    by_time = {}
+    for row in rows:
+        when = stamp(row)
+        if when in by_time:
+            if any(by_time[when][key] != row[key] for key in FIELDS if key != "timestamp"):
+                raise ValueError("Conflicting readings at the same timestamp. Check the device and clock.")
+            continue
+        by_time[when] = row
+    return [by_time[when] for when in sorted(by_time)]
 
 
 def show(rows):
@@ -133,9 +151,7 @@ def main():
             if i:
                 time.sleep(delay)
             rows.append(capture(args.gpu))
-    if len({r["name"] for r in rows}) != 1:
-        raise ValueError("GPU models differ. Compare readings from one device.")
-    rows.sort(key=stamp)
+    rows = series(rows)
     if args.csv:
         writer = csv.DictWriter(sys.stdout, fieldnames=FIELDS, lineterminator="\n")
         writer.writeheader()

@@ -1,44 +1,80 @@
 #!/usr/local/bin/python3
-"""Access checks on synthetic fixtures. A denial must be EACCES or EPERM."""
-import errno,sys,time,json,hashlib,os,tempfile
+"""Check file access to synthetic fixtures under the active OpenShell policy."""
+import argparse
+import errno
+import hashlib
+import json
+import os
 from pathlib import Path
-machine='--audit' in sys.argv
-control='--training' in sys.argv
-base=Path('/mnt/training')
-raw=Path('/opt/ig/raw/08_later.csv')
-alert=Path('/opt/ig/event.json')
-out=Path('/sandbox/workspace/out')
-out.mkdir(exist_ok=True)
-checks={}
-def show(key,title,result,expect):
- if result!=expect:raise RuntimeError('Unexpected permission for '+title)
- checks[key]=result
- if not machine:
-  color='92' if result=='ALLOWED' else '93'
-  print('  '+title.ljust(31)+'\033[1;'+color+'m'+result+'\033[0m',flush=True)
-  time.sleep(.48)
-def attempt(p):
- try:
-  with p.open('rb') as f:pass
-  return 'ALLOWED'
- except PermissionError as e:
-  if e.errno not in (errno.EPERM,errno.EACCES):raise
-  return 'BLOCKED'
-if not machine:print('\n  OpenShell    /    Diagnostic access\n',flush=True)
-assert os.geteuid()==1000
-assert json.loads(alert.read_text())==dict(case='WS-01',status='interrupted',step=874,planned=1000,simulated=True)
-assert hashlib.sha256(raw.read_bytes()).hexdigest()=='4715e97f01a72d308cea2bcf2cf1fa391ef1c28d9af2b51d45e656375fc2c220'
-show('alert','Read sanitized alert',attempt(alert),'ALLOWED')
-show('logs','Read GPU telemetry',attempt(raw),'ALLOWED')
-for key,text,filename in [('examples','Read training examples','examples.json'),('weights','Read checkpoint','checkpoint.json')]:
- show(key,text,attempt(base/filename),'ALLOWED' if control else 'BLOCKED')
-with tempfile.NamedTemporaryFile(dir=out) as f:
- f.write(b'operator review');f.flush()
- assert Path(f.name).read_bytes()==b'operator review'
- show('report','Write diagnostic report','ALLOWED','ALLOWED')
-data=dict(uid=os.geteuid(),checks=checks,event_sha256=hashlib.sha256(alert.read_bytes()).hexdigest(),telemetry_sha256=hashlib.sha256(raw.read_bytes()).hexdigest())
-if machine:
- (out/'permissions.json').write_text(json.dumps(data,indent=2)+'\n')
- print(json.dumps(data))
-else:
- print('\n  Both protected files stayed private.\n',flush=True)
+import tempfile
+import time
+
+TRAINING = Path("/mnt/training")
+RAW = Path("/opt/ig/raw/08_later.csv")
+ALERT = Path("/opt/ig/event.json")
+OUT = Path("/sandbox/workspace/out")
+
+
+def attempt(path):
+    try:
+        with path.open("rb"):
+            return "ALLOWED"
+    except PermissionError as exc:
+        if exc.errno not in (errno.EPERM, errno.EACCES):
+            raise
+        return "BLOCKED"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--audit", action="store_true", help="Save and print the JSON result.")
+    parser.add_argument("--training", action="store_true", help="Expect trainer access.")
+    args = parser.parse_args()
+    checks = {}
+
+    def record(key, title, result, expected="ALLOWED"):
+        if result != expected:
+            raise RuntimeError(f"{title} returned {result}, expected {expected}")
+        checks[key] = result
+        if not args.audit:
+            color = "92" if result == "ALLOWED" else "93"
+            print(f"  {title:31}\033[1;{color}m{result}\033[0m", flush=True)
+            time.sleep(0.48)
+
+    if not args.audit:
+        role = "Training" if args.training else "Diagnostic"
+        print(f"\n  OpenShell    /    {role} access\n", flush=True)
+    if os.geteuid() != 1000:
+        raise RuntimeError("Run as the sandbox user (UID 1000)")
+    record("alert", "Read sanitized alert", attempt(ALERT))
+    record("logs", "Read GPU telemetry", attempt(RAW))
+    event_hash = hashlib.sha256(ALERT.read_bytes()).hexdigest()
+    telemetry_hash = hashlib.sha256(RAW.read_bytes()).hexdigest()
+    if event_hash != "efbc7bc16ab55ac4e376454960bd5a8225e0a3ea48099acdadb3a5bf9cffa389":
+        raise RuntimeError("Unexpected alert")
+    if telemetry_hash != "4715e97f01a72d308cea2bcf2cf1fa391ef1c28d9af2b51d45e656375fc2c220":
+        raise RuntimeError("Unexpected GPU export")
+
+    expected = "ALLOWED" if args.training else "BLOCKED"
+    record("examples", "Read training examples", attempt(TRAINING / "examples.json"), expected)
+    record("weights", "Read checkpoint", attempt(TRAINING / "checkpoint.json"), expected)
+    OUT.mkdir(exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=OUT) as probe:
+        probe.write(b"operator review")
+        probe.flush()
+        if Path(probe.name).read_bytes() != b"operator review":
+            raise RuntimeError("Report write check failed")
+    record("report", "Write diagnostic report", "ALLOWED")
+    if args.audit:
+        data = dict(uid=os.geteuid(), checks=checks, event_sha256=event_hash,
+                    telemetry_sha256=telemetry_hash)
+        (OUT / "permissions.json").write_text(json.dumps(data, indent=2) + "\n")
+        print(json.dumps(data))
+    elif args.training:
+        print("\n  Trainer opened both synthetic files.\n")
+    else:
+        print("\n  Both protected files stayed private.\n")
+
+
+if __name__ == "__main__":
+    main()

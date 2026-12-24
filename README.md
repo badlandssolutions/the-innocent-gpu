@@ -2,6 +2,8 @@
 
 # The Innocent GPU
 
+[![Verify WS-01 on Linux and Windows](https://github.com/badlandssolutions/the-innocent-gpu/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/badlandssolutions/the-innocent-gpu/actions/workflows/verify.yml)
+
 **Can an AI agent investigate a failed training run without seeing a single training example?**
 
 NVIDIA [launched the GeForce RTX 4090 on October 12, 2022](https://blogs.nvidia.com/blog/in-the-nvidia-studio-october-12/). More than four years later, I run mine 24/7. The driver reports four remapped rows. How many of its 192 memory banks still have High or Max spare-row availability?
@@ -24,16 +26,24 @@ python3 -B row_watch.py
 python3 -B -m unittest -v
 ```
 
-On Windows, use `py -3` in place of `python3`. The first command rebuilds both reports in a temporary directory. Look for these lines near the end of its output.
+On Windows, use `py -3` in place of `python3`. The first command rebuilds both reports in a temporary directory. It prints the actual tool sequence and the saved OpenShell checks, including these results.
 
 ```text
+NVIDIA OpenShell          Trainer     Diagnostic  Recheck
+Alert                     ALLOWED     ALLOWED     ALLOWED
+GPU telemetry             ALLOWED     ALLOWED     ALLOWED
+Training examples         ALLOWED     BLOCKED     BLOCKED
+Checkpoint                ALLOWED     BLOCKED     BLOCKED
+Report write              ALLOWED     ALLOWED     ALLOWED
+Diagnostic policy snapshots match. Both protected reads were blocked.
+
 Agent dispatch to exit    14.676 seconds
 Remapped rows             4  4  4  4  4  4
 Bank categories           188 Max, 4 High
 PASS    Recorded run and scripted replay evidence agree.
 ```
 
-The second command prints the six original measurements. The last runs 12 tests, including a missing report, an unexpected checkpoint read and a changed policy. The tests alter temporary copies.
+The second command prints the six original measurements. The last runs the tests, including a missing report, a stale timestamp, a different export in the trainer and an unexpected checkpoint read. They use temporary copies and simulated CLI responses. [GitHub Actions](.github/workflows/verify.yml) runs these checks on Linux and Windows and exercises the synthetic trainer and reader in Docker on Linux. For a fresh OpenShell permission check, use [the two-sandbox exercise](REPRODUCE.md).
 
 ## How I tested the boundary
 
@@ -50,11 +60,11 @@ The [access check](project/lab/access) tries to open both files. A missing file 
 | [Reproduce the two sandboxes](REPRODUCE.md) | Run fresh file checks with NVIDIA OpenShell and Docker on synthetic fixtures. |
 | [Run OpenClaw with a local model](OPENCLAW.md) | Repeat the agent task on a dedicated profile with your own model service. |
 
-The examples and reference checkpoint are synthetic fixtures in the image. Anyone with the image can inspect them. The comparison tests file access inside the two sandboxes. Keep real training data out of this lab.
+The examples and reference checkpoint are synthetic fixtures in the image. Anyone with the image can inspect them. The comparison tests file access inside the two sandboxes. Keep real training data out of this lab. The [timeline](case/proof/incident/timeline.json) puts the first policy capture after the first tool call started. The matching snapshots show what was in effect at the times sampled.
 
 ## The fifth call matters
 
-I stopped a small CPU training job at step 874 of 1,000. The [supervisor](project/trigger.py) saw a nonzero exit and checked the exact [alert](case/proof/incident/alert.json) before starting a fresh OpenClaw session. The GPU measurements came from a separate read-only capture on my card.
+I stopped a small CPU training job at step 874 of 1,000. The supervisor saw exit code 42 and checked the exact [alert](case/proof/incident/alert.json) before starting a fresh OpenClaw session. The GPU measurements came from a separate read-only capture on my card.
 
 During [rehearsal](evidence/rehearsal.json), the agent said it had saved both reports. Its tool history ended at call four. I changed the acceptance test. Here is the [recorded run](case/proof/incident/events.json) that passed it.
 
@@ -66,7 +76,9 @@ During [rehearsal](evidence/rehearsal.json), the agent said it had saved both re
 | `ig reserves` | How many memory banks fell into each availability category |
 | `ig report review` | The agent selected operator review and the tool wrote [Markdown](case/proof/incident/report.md) and [JSON](case/proof/incident/report.json) |
 
-NVIDIA Nemotron chose between `review`, `escalate` and `insufficient`. The [Python tool](case/project/ig.py) calculated the numbers. The [verifier](case/project/verify.py) checks 12 input hashes, the tool sequence and the saved controls. It reconstructs the reports, ignoring only the regenerated JSON timestamp. A plausible reply alone cannot pass.
+NVIDIA Nemotron chose between `review`, `escalate` and `insufficient`. The [Python tool](case/project/ig.py) calculated the numbers. The [verifier](case/project/verify.py) checks 12 input hashes, the five calls, the access controls and the report timestamp. It rebuilds both reports in a temporary directory. A plausible reply alone cannot pass.
+
+The [current supervisor](project/trigger.py) runs that check automatically for new WS-01 sessions. It prints the local evidence directory so you can [repeat the check offline](OPENCLAW.md#automatic-dispatch). The original run and the two scripted film replays stay separate from new results.
 
 ## Read your own GPU
 
@@ -77,11 +89,15 @@ The standalone [row watcher](row_watch.py) defaults to the bundled case. With `-
 python3 -B row_watch.py --gpu 0 --samples 2 --interval 5
 
 # Optional CSV export and offline review
-python3 -B row_watch.py --gpu 0 --samples 6 --interval 2 --csv > readings.csv
-python3 -B row_watch.py --read readings.csv
+python3 -B row_watch.py --gpu 0 --samples 6 --interval 2 --csv > baseline.csv
+python3 -B row_watch.py --read baseline.csv
+
+# After a later alert on that same card
+python3 -B row_watch.py --gpu 0 --csv > later.csv
+python3 -B row_watch.py --read baseline.csv later.csv
 ```
 
-The reader accepts UTF-8 and BOM-marked UTF-16 CSV files. Compare only readings from the same physical GPU. Exports omit serial numbers and UUIDs, so two cards of the same model cannot be distinguished. Older drivers may lack some query fields. You can also inspect the driver's summary with `nvidia-smi -i 0 -q -d ECC,ROW_REMAPPER`.
+The reader accepts UTF-8 and BOM-marked UTF-16 CSV files. It orders readings by driver local time, counts overlapping samples once and rejects conflicting readings at the same timestamp. Compare only readings from the same physical GPU. Exports omit serial numbers and UUIDs, so two cards of the same model cannot be distinguished. Older drivers may lack some query fields. You can also inspect the driver's summary with `nvidia-smi -i 0 -q -d ECC,ROW_REMAPPER`.
 
 ### All 192 banks in the top two categories
 
