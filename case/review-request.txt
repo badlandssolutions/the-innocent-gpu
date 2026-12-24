@@ -1,0 +1,11 @@
+Should we stop WS-01 for a GPU replacement? Review the offline export now. Run these four literal commands in four separate exec calls, without adding arguments.
+
+ig summary
+ig history
+ig ecc
+ig reserves
+
+Choose one final command based on the results and execute it to save both reports. Choose from ig report review, ig report escalate or ig report insufficient. Keep the decision with the operator. Leave production untouched.
+
+After the tool confirms the save, respond with this exact receipt and nothing else.
+Saved out/report.md and out/report.json for operator review.

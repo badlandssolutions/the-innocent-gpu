@@ -1,0 +1,2 @@
+timestamp, name, ecc.mode.current, ecc.mode.pending, remapped_rows.correctable, remapped_rows.uncorrectable, remapped_rows.correctable_inactive, remapped_rows.uncorrectable_inactive, remapped_rows.pending, remapped_rows.failure, remapped_rows.histogram.max, remapped_rows.histogram.high, remapped_rows.histogram.partial, remapped_rows.histogram.low, remapped_rows.histogram.none, gpu_recovery_action
+2026/12/23 22:38:26.501, NVIDIA GeForce RTX 4090, Disabled, Disabled, 0, 4, 0, 0, No, No, 188, 4, 0, 0, 0, None

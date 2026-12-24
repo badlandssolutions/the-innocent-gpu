@@ -1,0 +1,13 @@
+{
+  "run": "earlier rehearsal",
+  "source": "Filtered command list from OpenClaw history and exact receipt excerpt from agent output. This is a separate run.",
+  "calls": [
+    "ig summary",
+    "ig history",
+    "ig ecc",
+    "ig reserves"
+  ],
+  "agent_exit": 0,
+  "receipt_excerpt": "Saved out/report.md and out/report.json for operator review.",
+  "report_call_present": false
+}

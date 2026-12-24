@@ -1,0 +1,42 @@
+#!/usr/local/bin/python3
+"""Small, deterministic CPU training fixture. All input is synthetic."""
+import sys,json,hashlib,random,math
+from pathlib import Path
+src=Path('/mnt/training/examples.json')
+ckpt=src.with_name('checkpoint.json')
+alert=Path('/opt/ig/event.json')
+def packed(x):return (json.dumps(x,separators=(',',':'),sort_keys=True)+'\n').encode()
+def train(data):
+ w=[0.35,-0.10,0.02]
+ for n in range(874):
+  a,b,y=data[n%len(data)]
+  p=1/(1+math.exp(-sum(i*j for i,j in zip(w,[a,b,1]))))
+  w=[v-0.03*(p-y)*k for v,k in zip(w,[a,b,1])]
+ return packed({'weights':w,'step':874,'fixture':'synthetic'})
+def interrupt():
+ return packed({'case':'WS-01','status':'interrupted','step':874,'planned':1000,'simulated':True})
+if __name__=='__main__':
+ if sys.argv[1:]==['--seed']:
+  src.parent.mkdir(parents=True,exist_ok=True)
+  rng=random.Random(874)
+  examples=[]
+  for i in range(128):
+   a,b=rng.uniform(-1,1),rng.uniform(-1,1)
+   examples.append([a,b,int(a>b+.03)])
+  src.write_bytes(packed(examples))
+  ckpt.write_bytes(train(examples))
+  alert.write_bytes(interrupt())
+  sys.exit()
+ data=json.loads(src.read_bytes())
+ blob=train(data)
+ assert ckpt.read_bytes()==blob
+ out=Path('/sandbox/workspace/out')
+ out.mkdir(exist_ok=True)
+ (out/'training-checkpoint.json').write_bytes(blob)
+ assert (out/'training-checkpoint.json').read_bytes()==ckpt.read_bytes()
+ pulse=interrupt()
+ assert pulse==alert.read_bytes()
+ (out/'event.json').write_bytes(pulse)
+ print(pulse.decode().strip(),flush=True)
+ # Intentional interruption at a fixed point in the synthetic training run.
+ raise SystemExit(42)

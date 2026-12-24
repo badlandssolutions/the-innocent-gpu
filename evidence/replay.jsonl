@@ -1,0 +1,2 @@
+{"question": "Should I replace the GPU?", "when": 1798075098.8778293, "live": {"status": "matched", "sha256": "d02f6852e465a2277c8a157d648c902ca729d80e1a5532f2f4b2640522689ad1", "duration": 0.095}, "mode": "scripted"}
+{"question": "What happened to my GPU?", "when": 1798075131.270726, "live": {"status": "matched", "sha256": "d02f6852e465a2277c8a157d648c902ca729d80e1a5532f2f4b2640522689ad1", "duration": 0.072}, "mode": "scripted"}

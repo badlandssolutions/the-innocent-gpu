@@ -1,0 +1,152 @@
+[
+  {
+    "file": "01_ecc_rows.txt",
+    "started": "2026-12-23T22:38:17.579+01:00",
+    "finished": "2026-12-23T22:38:17.659+01:00",
+    "argv": [
+      "nvidia-smi.exe",
+      "-i",
+      "0",
+      "-q",
+      "-d",
+      "ECC,ROW_REMAPPER,PAGE_RETIREMENT"
+    ],
+    "storage": "verbatim stdout bytes",
+    "sha256": "d7f5153089d86edf18f56e9984a010362b259fe9d817d4a8ca867794905c9862",
+    "bytes": 3003
+  },
+  {
+    "file": "02_board.txt",
+    "started": "2026-12-23T22:38:17.659+01:00",
+    "finished": "2026-12-23T22:38:17.913+01:00",
+    "argv": [
+      "nvidia-smi.exe",
+      "-i",
+      "0",
+      "-q"
+    ],
+    "storage": "verbatim retained lines, sections allowlisted",
+    "sha256": "93eaabda8cfc866c31b547556d967b77036608252f5be405dd172af7c22f0802",
+    "bytes": 11353
+  },
+  {
+    "file": "03_ecc_rows.xml",
+    "started": "2026-12-23T22:38:17.913+01:00",
+    "finished": "2026-12-23T22:38:18.204+01:00",
+    "argv": [
+      "nvidia-smi.exe",
+      "-i",
+      "0",
+      "-q",
+      "-x"
+    ],
+    "storage": "selected XML elements, reserialized, no DTD",
+    "sha256": "47294407024efd9e5bad66a1d196f7e660cb3bfbd8aa836554771e11c0ee39b9",
+    "bytes": 3386
+  },
+  {
+    "file": "04_inventory.csv",
+    "started": "2026-12-23T22:38:18.204+01:00",
+    "finished": "2026-12-23T22:38:18.253+01:00",
+    "argv": [
+      "nvidia-smi.exe",
+      "-i",
+      "0",
+      "--query-gpu=timestamp,name,driver_version,pci.device_id,pci.sub_device_id,vbios_version,memory.total",
+      "--format=csv"
+    ],
+    "storage": "verbatim stdout bytes",
+    "sha256": "e0139b2a3e770fc292c8a6fcdc7e1b841db9fbd033cf60a6bc4d45f7555c33e0",
+    "bytes": 211
+  },
+  {
+    "file": "05_sample_01.csv",
+    "started": "2026-12-23T22:38:18.253+01:00",
+    "finished": "2026-12-23T22:38:18.305+01:00",
+    "argv": [
+      "nvidia-smi.exe",
+      "-i",
+      "0",
+      "--query-gpu=timestamp,name,ecc.mode.current,ecc.mode.pending,remapped_rows.correctable,remapped_rows.uncorrectable,remapped_rows.correctable_inactive,remapped_rows.uncorrectable_inactive,remapped_rows.pending,remapped_rows.failure,remapped_rows.histogram.max,remapped_rows.histogram.high,remapped_rows.histogram.partial,remapped_rows.histogram.low,remapped_rows.histogram.none,gpu_recovery_action",
+      "--format=csv"
+    ],
+    "storage": "verbatim stdout bytes",
+    "sha256": "1b70cc4748dc8679b6ea051d62b98bf8f2472d01fc02e7b6ce5fd1438102828a",
+    "bytes": 514
+  },
+  {
+    "file": "05_sample_02.csv",
+    "started": "2026-12-23T22:38:20.306+01:00",
+    "finished": "2026-12-23T22:38:20.359+01:00",
+    "argv": [
+      "nvidia-smi.exe",
+      "-i",
+      "0",
+      "--query-gpu=timestamp,name,ecc.mode.current,ecc.mode.pending,remapped_rows.correctable,remapped_rows.uncorrectable,remapped_rows.correctable_inactive,remapped_rows.uncorrectable_inactive,remapped_rows.pending,remapped_rows.failure,remapped_rows.histogram.max,remapped_rows.histogram.high,remapped_rows.histogram.partial,remapped_rows.histogram.low,remapped_rows.histogram.none,gpu_recovery_action",
+      "--format=csv"
+    ],
+    "storage": "verbatim stdout bytes",
+    "sha256": "1044cbb2da938310d6a8ac7524352051ceb0c75135300213afdec9aadd062b8a",
+    "bytes": 514
+  },
+  {
+    "file": "05_sample_03.csv",
+    "started": "2026-12-23T22:38:22.359+01:00",
+    "finished": "2026-12-23T22:38:22.410+01:00",
+    "argv": [
+      "nvidia-smi.exe",
+      "-i",
+      "0",
+      "--query-gpu=timestamp,name,ecc.mode.current,ecc.mode.pending,remapped_rows.correctable,remapped_rows.uncorrectable,remapped_rows.correctable_inactive,remapped_rows.uncorrectable_inactive,remapped_rows.pending,remapped_rows.failure,remapped_rows.histogram.max,remapped_rows.histogram.high,remapped_rows.histogram.partial,remapped_rows.histogram.low,remapped_rows.histogram.none,gpu_recovery_action",
+      "--format=csv"
+    ],
+    "storage": "verbatim stdout bytes",
+    "sha256": "9cfb261d21dd5ff5532638d8d6afaa4bbe855ef6c3fc5877ac8f1de20a47001f",
+    "bytes": 514
+  },
+  {
+    "file": "05_sample_04.csv",
+    "started": "2026-12-23T22:38:24.410+01:00",
+    "finished": "2026-12-23T22:38:24.460+01:00",
+    "argv": [
+      "nvidia-smi.exe",
+      "-i",
+      "0",
+      "--query-gpu=timestamp,name,ecc.mode.current,ecc.mode.pending,remapped_rows.correctable,remapped_rows.uncorrectable,remapped_rows.correctable_inactive,remapped_rows.uncorrectable_inactive,remapped_rows.pending,remapped_rows.failure,remapped_rows.histogram.max,remapped_rows.histogram.high,remapped_rows.histogram.partial,remapped_rows.histogram.low,remapped_rows.histogram.none,gpu_recovery_action",
+      "--format=csv"
+    ],
+    "storage": "verbatim stdout bytes",
+    "sha256": "cc86d416af1d25fe803d0548ef7dc31214019f04c2c981d05de717e8f83fb82e",
+    "bytes": 514
+  },
+  {
+    "file": "05_sample_05.csv",
+    "started": "2026-12-23T22:38:26.461+01:00",
+    "finished": "2026-12-23T22:38:26.513+01:00",
+    "argv": [
+      "nvidia-smi.exe",
+      "-i",
+      "0",
+      "--query-gpu=timestamp,name,ecc.mode.current,ecc.mode.pending,remapped_rows.correctable,remapped_rows.uncorrectable,remapped_rows.correctable_inactive,remapped_rows.uncorrectable_inactive,remapped_rows.pending,remapped_rows.failure,remapped_rows.histogram.max,remapped_rows.histogram.high,remapped_rows.histogram.partial,remapped_rows.histogram.low,remapped_rows.histogram.none,gpu_recovery_action",
+      "--format=csv"
+    ],
+    "storage": "verbatim stdout bytes",
+    "sha256": "d22d7528b22aa11d123471276e857b106bd1853a0f4af4d87c555184e7292244",
+    "bytes": 514
+  },
+  {
+    "file": "06_passive.csv",
+    "started": "2026-12-23T22:38:26.513+01:00",
+    "finished": "2026-12-23T22:38:26.564+01:00",
+    "argv": [
+      "nvidia-smi.exe",
+      "-i",
+      "0",
+      "--query-gpu=timestamp,pstate,temperature.gpu,fan.speed,power.draw,power.limit,utilization.gpu,utilization.memory,memory.used,memory.free,pcie.link.gen.current,pcie.link.width.current,clocks.current.graphics,clocks.current.memory",
+      "--format=csv"
+    ],
+    "storage": "verbatim stdout bytes",
+    "sha256": "2558008a3c9f75697858d8726d9881ebb3493d2a869318fb04607a6c4d5b1fb3",
+    "bytes": 391
+  }
+]

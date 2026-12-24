@@ -1,0 +1,33 @@
+[
+  {
+    "file": "07_later_ecc.txt",
+    "started": "2026-12-23T22:40:16.730+01:00",
+    "finished": "2026-12-23T22:40:16.818+01:00",
+    "argv": [
+      "nvidia-smi.exe",
+      "-i",
+      "0",
+      "-q",
+      "-d",
+      "ECC,ROW_REMAPPER,PAGE_RETIREMENT"
+    ],
+    "storage": "verbatim stdout bytes",
+    "sha256": "ccae93e04d4f192a3093a9d5186e19d12ea4d015bc7de6ee230314492e2e518a",
+    "bytes": 3003
+  },
+  {
+    "file": "08_later.csv",
+    "started": "2026-12-23T22:40:16.818+01:00",
+    "finished": "2026-12-23T22:40:16.867+01:00",
+    "argv": [
+      "nvidia-smi.exe",
+      "-i",
+      "0",
+      "--query-gpu=timestamp,name,ecc.mode.current,ecc.mode.pending,remapped_rows.correctable,remapped_rows.uncorrectable,remapped_rows.correctable_inactive,remapped_rows.uncorrectable_inactive,remapped_rows.pending,remapped_rows.failure,remapped_rows.histogram.max,remapped_rows.histogram.high,remapped_rows.histogram.partial,remapped_rows.histogram.low,remapped_rows.histogram.none,gpu_recovery_action",
+      "--format=csv"
+    ],
+    "storage": "verbatim stdout bytes",
+    "sha256": "4715e97f01a72d308cea2bcf2cf1fa391ef1c28d9af2b51d45e656375fc2c220",
+    "bytes": 514
+  }
+]

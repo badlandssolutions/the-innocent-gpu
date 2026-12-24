@@ -1,0 +1,144 @@
+{
+  "summary": {
+    "case": "WS-01",
+    "model": "NVIDIA GeForce RTX 4090",
+    "active_UE_rows": 4,
+    "active_CE_rows": 0,
+    "inactive_UE_rows": 0,
+    "inactive_CE_rows": 0,
+    "remap_pending": "No",
+    "remap_failure": "No",
+    "recovery_action": "None",
+    "source": "08_later.csv | remapped_rows, gpu_recovery_action",
+    "first_capture": [
+      {
+        "file": "01_ecc_rows.txt",
+        "line": 45,
+        "text": "Uncorrectable Error                            : 4"
+      },
+      {
+        "file": "01_ecc_rows.txt",
+        "line": 47,
+        "text": "Pending                                        : No"
+      },
+      {
+        "file": "01_ecc_rows.txt",
+        "line": 48,
+        "text": "Remapping Failure Occurred                     : No"
+      }
+    ],
+    "meaning": "These are row counts, not counts of individual errors. No recovery request is not a health certificate."
+  },
+  "ecc": {
+    "current": "Disabled",
+    "next_boot": "Disabled",
+    "dram": {
+      "volatile_dram_correctable": {
+        "raw": "N/A",
+        "numeric": null
+      },
+      "volatile_dram_uncorrectable": {
+        "raw": "N/A",
+        "numeric": null
+      },
+      "aggregate_dram_correctable": {
+        "raw": "N/A",
+        "numeric": null
+      },
+      "aggregate_dram_uncorrectable": {
+        "raw": "N/A",
+        "numeric": null
+      }
+    },
+    "interpretation": "Unavailable ECC counters cannot establish the presence or absence of errors. Preserve the current production configuration.",
+    "source": "03_ecc_rows.xml | gpu/ecc_errors and 08_later.csv | ecc.mode"
+  },
+  "history": {
+    "elapsed_seconds": 118.562,
+    "zone": "CET",
+    "count": 6,
+    "changed_fields": [],
+    "samples": [
+      {
+        "file": "05_sample_01.csv",
+        "timestamp": "2026/12/23 22:38:18.294",
+        "UE": 4,
+        "CE": 0,
+        "pending": "No",
+        "failed": "No"
+      },
+      {
+        "file": "05_sample_02.csv",
+        "timestamp": "2026/12/23 22:38:20.346",
+        "UE": 4,
+        "CE": 0,
+        "pending": "No",
+        "failed": "No"
+      },
+      {
+        "file": "05_sample_03.csv",
+        "timestamp": "2026/12/23 22:38:22.397",
+        "UE": 4,
+        "CE": 0,
+        "pending": "No",
+        "failed": "No"
+      },
+      {
+        "file": "05_sample_04.csv",
+        "timestamp": "2026/12/23 22:38:24.449",
+        "UE": 4,
+        "CE": 0,
+        "pending": "No",
+        "failed": "No"
+      },
+      {
+        "file": "05_sample_05.csv",
+        "timestamp": "2026/12/23 22:38:26.501",
+        "UE": 4,
+        "CE": 0,
+        "pending": "No",
+        "failed": "No"
+      },
+      {
+        "file": "08_later.csv",
+        "timestamp": "2026/12/23 22:40:16.856",
+        "UE": 4,
+        "CE": 0,
+        "pending": "No",
+        "failed": "No"
+      }
+    ],
+    "source": "05_sample_01.csv to 05_sample_05.csv and 08_later.csv"
+  },
+  "reserves": {
+    "banks": {
+      "max": 188,
+      "high": 4,
+      "partial": 0,
+      "low": 0,
+      "none": 0
+    },
+    "total": 192,
+    "max_share_pct": 97.92,
+    "source": "08_later.csv | remapped_rows.histogram.*",
+    "unit": "share of banks reporting Max. High is a reserve category. Neither category measures useful life or bank usage."
+  },
+  "integrity": {
+    "files_checked": 12,
+    "status": "matched",
+    "source": "capture.json and capture_later.json"
+  },
+  "decision": {
+    "agent_choice": "review",
+    "suggested_step": "Keep this baseline. Compare it with the next dated export during routine maintenance.",
+    "authority": "Operator only",
+    "observations": [
+      "summary",
+      "history",
+      "ecc",
+      "reserves"
+    ]
+  },
+  "scope": "Offline export of a single GPU. No service request was issued.",
+  "created_utc": "2026-12-24T01:13:55.287831+00:00"
+}

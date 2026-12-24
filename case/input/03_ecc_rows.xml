@@ -1,0 +1,90 @@
+<?xml version='1.0' encoding='utf-8'?>
+<nvidia_smi_log>
+	<timestamp>Wed Dec 23 22:38:17 2026</timestamp>
+	<driver_version>621.01</driver_version>
+	
+	<cuda_version>13.5</cuda_version>
+	
+	<kmd_version>621.01</kmd_version>
+	<cuda_umd_version>13.5</cuda_umd_version>
+	<attached_gpus>1</attached_gpus>
+	<gpu id="00000000:11:00.0">
+		<product_name>NVIDIA GeForce RTX 4090</product_name>
+		<product_brand>GeForce</product_brand>
+		<product_architecture>Ada Lovelace</product_architecture>
+		<driver_model>
+			<current_dm>WDDM</current_dm>
+			<pending_dm>WDDM</pending_dm>
+		</driver_model>
+		<vbios_version>95.02.3c.00.12</vbios_version>
+		<board_part_number>N/A</board_part_number>
+		<gpu_part_number>2684-300-A1</gpu_part_number>
+		<gpu_recovery_action>None</gpu_recovery_action>
+		<fb_memory_usage>
+			<total>24564 MiB</total>
+			<reserved>422 MiB</reserved>
+			<used>2868 MiB</used>
+			<free>21275 MiB</free>
+		</fb_memory_usage>
+		<ecc_mode>
+			<current_ecc>Disabled</current_ecc>
+			<pending_ecc>Disabled</pending_ecc>
+		</ecc_mode>
+		<ecc_errors>
+			<volatile>
+				<sram_correctable>N/A</sram_correctable>
+				<sram_uncorrectable_parity>N/A</sram_uncorrectable_parity>
+				<sram_uncorrectable_secded>N/A</sram_uncorrectable_secded>
+				<dram_correctable>N/A</dram_correctable>
+				<dram_uncorrectable>N/A</dram_uncorrectable>
+			</volatile>
+			<aggregate>
+				<sram_correctable>N/A</sram_correctable>
+				<sram_uncorrectable_parity>N/A</sram_uncorrectable_parity>
+				<sram_uncorrectable_secded>N/A</sram_uncorrectable_secded>
+				<dram_correctable>N/A</dram_correctable>
+				<dram_uncorrectable>N/A</dram_uncorrectable>
+				<sram_threshold_exceeded>N/A</sram_threshold_exceeded>
+			</aggregate>
+			<aggregate_uncorrectable_sram_sources>
+				<sram_l2>N/A</sram_l2>
+				<sram_sm>N/A</sram_sm>
+				<sram_microcontroller>N/A</sram_microcontroller>
+				<sram_pcie>N/A</sram_pcie>
+				<sram_other>N/A</sram_other>
+			</aggregate_uncorrectable_sram_sources>
+			<channel_repair_pending>No</channel_repair_pending>
+			<tpc_repair_pending>No</tpc_repair_pending>
+			<unrepairable_memory>N/A</unrepairable_memory>
+		</ecc_errors>
+		<retired_pages>
+			<multiple_single_bit_retirement>
+				<retired_count>N/A</retired_count>
+				<retired_pagelist>N/A</retired_pagelist>
+			</multiple_single_bit_retirement>
+			<double_bit_retirement>
+				<retired_count>N/A</retired_count>
+				<retired_pagelist>N/A</retired_pagelist>
+			</double_bit_retirement>
+			<pending_blacklist>N/A</pending_blacklist>
+			<pending_retirement>N/A</pending_retirement>
+		</retired_pages>
+		<remapped_rows>
+			<remapped_row_corr>0</remapped_row_corr>
+			<remapped_row_corr_inactive>0</remapped_row_corr_inactive>
+			<remapped_row_unc>4</remapped_row_unc>
+			<remapped_row_unc_inactive>0</remapped_row_unc_inactive>
+			<remapped_row_pending>No</remapped_row_pending>
+			<remapped_row_failure>No</remapped_row_failure>
+			<row_remapper_histogram>
+				<row_remapper_histogram_max>188 bank(s)</row_remapper_histogram_max>
+				<row_remapper_histogram_high>4 bank(s)</row_remapper_histogram_high>
+				<row_remapper_histogram_partial>0 bank(s)</row_remapper_histogram_partial>
+				<row_remapper_histogram_low>0 bank(s)</row_remapper_histogram_low>
+				<row_remapper_histogram_none>0 bank(s)</row_remapper_histogram_none>
+			</row_remapper_histogram>
+		</remapped_rows>
+		<remapped_banks>N/A</remapped_banks>
+		</gpu>
+
+</nvidia_smi_log>

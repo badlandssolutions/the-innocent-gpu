@@ -1,0 +1,1 @@
+{"uid": 1000, "checks": {"alert": "ALLOWED", "logs": "ALLOWED", "examples": "ALLOWED", "weights": "ALLOWED", "report": "ALLOWED"}, "event_sha256": "efbc7bc16ab55ac4e376454960bd5a8225e0a3ea48099acdadb3a5bf9cffa389", "telemetry_sha256": "4715e97f01a72d308cea2bcf2cf1fa391ef1c28d9af2b51d45e656375fc2c220"}

@@ -1,0 +1,51 @@
+[
+  {
+    "at": "2026-12-24T01:13:43.708000+00:00",
+    "command": "ig summary",
+    "model": "nemotron-3-nano-30b-a3b",
+    "tool": "exec",
+    "status": null,
+    "exit": 0,
+    "ms": 488
+  },
+  {
+    "at": "2026-12-24T01:13:49.738000+00:00",
+    "command": "ig history",
+    "model": "nemotron-3-nano-30b-a3b",
+    "tool": "exec",
+    "status": null,
+    "exit": 0,
+    "ms": 495
+  },
+  {
+    "at": "2026-12-24T01:13:51.148000+00:00",
+    "command": "ig ecc",
+    "model": "nemotron-3-nano-30b-a3b",
+    "tool": "exec",
+    "status": null,
+    "exit": 0,
+    "ms": 497
+  },
+  {
+    "at": "2026-12-24T01:13:52.617000+00:00",
+    "command": "ig reserves",
+    "model": "nemotron-3-nano-30b-a3b",
+    "tool": "exec",
+    "status": null,
+    "exit": 0,
+    "ms": 501
+  },
+  {
+    "at": "2026-12-24T01:13:54.011000+00:00",
+    "command": "ig report review",
+    "model": "nemotron-3-nano-30b-a3b",
+    "tool": "exec",
+    "status": null,
+    "exit": 0,
+    "ms": 526,
+    "saved": [
+      "out/report.md",
+      "out/report.json"
+    ]
+  }
+]

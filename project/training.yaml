@@ -1,0 +1,26 @@
+version: 1
+filesystem_policy:
+  include_workdir: false
+  read_only:
+    - /usr
+    - /bin
+    - /lib
+    - /lib64
+    - /etc
+    - /proc
+    - /dev/urandom
+    - /opt/ig/raw
+    - /opt/ig/bin
+    - /opt/ig/event.json
+    - /mnt/training
+  read_write:
+    - /dev/null
+    - /tmp
+    - /sandbox/workspace
+    - /sandbox/agent
+landlock:
+  compatibility: hard_requirement
+process:
+  run_as_user: "1000"
+  run_as_group: "1000"
+network_policies: {}

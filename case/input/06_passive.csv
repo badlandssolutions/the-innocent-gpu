@@ -1,0 +1,2 @@
+timestamp, pstate, temperature.gpu, fan.speed [%], power.draw [W], power.limit [W], utilization.gpu [%], utilization.memory [%], memory.used [MiB], memory.free [MiB], pcie.link.gen.current, pcie.link.width.current, clocks.current.graphics [MHz], clocks.current.memory [MHz]
+2026/12/23 22:38:26.552, P8, 45.05, 0 %, 28.64 W, 450.00 W, 2 %, 5 %, 2866 MiB, 21277 MiB, 1, 16, 210 MHz, 405 MHz

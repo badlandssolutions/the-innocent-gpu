@@ -1,0 +1,8 @@
+*
+!case/
+case/*
+!case/input/
+!case/project/
+!project/
+project/*
+!project/lab/

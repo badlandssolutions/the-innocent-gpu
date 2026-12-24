@@ -1,0 +1,11 @@
+{
+  "started_utc": "2026-12-24T01:13:41.135192+00:00",
+  "exit_utc": "2026-12-24T01:13:41.407430+00:00",
+  "training_exit": 42,
+  "dispatch_utc": "2026-12-24T01:13:41.407928+00:00",
+  "profile": "igvault",
+  "trigger": "non-zero training exit plus exact sanitized event",
+  "first_policy_utc": "2026-12-24T01:13:46.546392+00:00",
+  "agent_rc": 0,
+  "finish_utc": "2026-12-24T01:13:56.084367+00:00"
+}
