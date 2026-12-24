@@ -38,6 +38,7 @@ class RowWatchTests(unittest.TestCase):
         output = self.render([self.row, other])
         self.assertIn("Uncorrectable rows: unknown", output)
         self.assertIn("Max: unavailable", output)
+        self.assertNotIn("Max or High", output)
 
     def test_no_banks(self):
         blank = {**self.row, **{rw.PREFIX + k: "0" for k in rw.HIST}}
@@ -68,6 +69,7 @@ class RowWatchTests(unittest.TestCase):
         output = self.render(rows)
         self.assertIn("6 readings over 118.562 s", output)
         self.assertIn("188/192 (97.92%)", output)
+        self.assertIn("(Max or High): 192/192", output)
         self.assertIn("Uncorrectable rows: 0 observed changes, net +0", output)
 
 

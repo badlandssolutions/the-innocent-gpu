@@ -13,11 +13,11 @@ One GeForce RTX 4090 in a working Windows system. Times use Central European Tim
 
 ## What we can say
 
-The driver reports four active row remappings attributed to uncorrectable errors, no pending remap and no past remapping failure flag. All 192 reported banks fall into Max (188) or High (4). The fraction 188/192 is 97.92% of banks in Max. It does not measure remaining spare rows or expected life. The histogram gives counts only, without physical bank positions. A matching count of four High banks and four remapped rows does not identify which rows belong to which banks.
+All six snapshots put all 192 memory banks in the top two spare-row availability categories. **188 banks (97.92%) reported Max and four reported High.** The denominator is the number of banks in the histogram. Each square in the chart represents one bank, grouped by category. The driver reports four remapped rows in the uncorrectable-error category, with no pending remap or failure flag. The histogram does not identify which individual banks contain those remaps.
 
 ECC mode is disabled both now and for the next boot. The volatile and aggregate DRAM error fields are N/A. No error frequency or stability verdict can be inferred. The four remapped rows cannot be converted into a lifetime count of error events. Recovery action None means the driver currently requests no recovery action. A maintenance decision belongs to the operator.
 
-The owner reports longstanding observations. The files cover only the stated short interval. No assumption about historical stability is part of the numeric results. Simulated scenarios are kept outside this directory.
+The owner runs this RTX 4090 around the clock. [NVIDIA launched the model in October 2022](https://blogs.nvidia.com/blog/in-the-nvidia-studio-october-12/). The six samples cover 118.562 seconds on December 23, 2026. They give the operator a baseline to compare with the next alert. The training interruption was simulated separately.
 
 ## References
 

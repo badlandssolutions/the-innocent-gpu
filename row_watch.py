@@ -98,11 +98,12 @@ def show(rows):
     if None in bins or not sum(bins):
         print("Latest share of banks in Max: unavailable")
     else:
-        print(f"Latest share of banks in Max: {bins[0]}/{sum(bins)} ({bins[0] / sum(bins):.2%})")
+        total = sum(bins)
+        print(f"Latest share of banks in Max: {bins[0]}/{total} ({bins[0] / total:.2%})")
+        print(f"Banks in the top two spare-row availability categories (Max or High): {sum(bins[:2])}/{total}")
     if any(r[PREFIX + k].lower() in {"yes", "true", "1"} for r in rows for k in FLAGS):
         print("Check the pending and failure flags with the operator.")
     print("CE and UE count remapped rows by error class. N/A means unavailable.")
-    print("The histogram counts banks. Remaining spare rows and lifetime are unknown.")
 
 
 def main():

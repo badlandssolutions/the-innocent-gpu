@@ -4,7 +4,11 @@
 
 **Can an AI agent investigate a failed training run without seeing a single training example?**
 
-My RTX 4090 reported four remapped rows. If a training job stops tonight, how would I know whether that number just changed? I gave OpenClaw a sanitized alert, six driver readings and a place to write a report. NVIDIA OpenShell kept the examples and checkpoint out of reach.
+NVIDIA [launched the GeForce RTX 4090 on October 12, 2022](https://blogs.nvidia.com/blog/in-the-nvidia-studio-october-12/). More than four years later, I run mine 24/7. The driver reports four remapped rows. How many of its 192 memory banks still have High or Max spare-row availability?
+
+**All 192.** [188 reported Max (97.92%) and the other four reported High](#all-192-banks-in-the-top-two-categories).
+
+If a training job stops at 3 a.m., I want to know whether the count just went from four to five. OpenClaw checked six driver readings, NVIDIA Nemotron recommended operator review, and NVIDIA OpenShell kept the examples and checkpoint out of reach.
 
 **[Watch the 90-second demo](https://youtu.be/HX8U16nMx2Y)** · [Read the DEV submission](https://dev.to/goro64/the-innocent-gpu-can-openclaw-investigate-a-crash-without-seeing-the-training-data-5ape) · [Open the incident report](case/proof/incident/report.md) · [Inspect all five calls](case/proof/incident/events.json)
 
@@ -79,13 +83,17 @@ python3 -B row_watch.py --read readings.csv
 
 The reader accepts UTF-8 and BOM-marked UTF-16 CSV files. Compare only readings from the same physical GPU. Exports omit serial numbers and UUIDs, so two cards of the same model cannot be distinguished. Older drivers may lack some query fields. You can also inspect the driver's summary with `nvidia-smi -i 0 -q -d ECC,ROW_REMAPPER`.
 
-### What did the four mean?
+### All 192 banks in the top two categories
 
-Every [reading](case/input/05_sample_01.csv) through the [last sample](case/input/08_later.csv) showed four remapped rows in the uncorrectable-error category over 118.562 seconds. The driver reported no pending remap and no remapping failure. ECC was disabled. The DRAM counters were unavailable, so the error rate remains unknown.
+The part I like most about [NVIDIA’s row remapper](https://docs.nvidia.com/deploy/a100-gpu-mem-error-mgmt/latest/row-remapping.html) is what happens to the memory address. When a spare row takes over, my training code can keep using the same address. And NVIDIA exposes the [spare-row availability histogram](https://docs.nvidia.com/deploy/a100-gpu-mem-error-mgmt/latest/user-visible-statistics.html) so I can check the reserves myself.
 
-[![188 of 192 banks were in Max and four in High. Each square represents one bank grouped by category.](evidence/Banks.png)](case/input/README.md)
+[![RTX 4090 spare-row availability. Each square represents one bank. 188 banks reported Max and four reported High.](evidence/Banks.png)](case/input/08_later.csv)
 
-**97.92% is the share of banks in the highest availability category.** The [histogram](https://docs.nvidia.com/deploy/a100-gpu-mem-error-mgmt/latest/user-visible-statistics.html) cannot tell me how many spare rows remain or how long the card will last. The short observation window also cannot establish the cause of a crash. I kept the readings as a baseline for the next incident.
+Across six readings, **188 of 192 banks (97.92%) reported Max**, and the other four reported High. No bank fell into Partial, Low or None. The squares group banks by category.
+
+From the [first reading](case/input/05_sample_01.csv) to the [last](case/input/08_later.csv), 118.562 seconds elapsed. The uncorrectable row-remap count held at four, with no pending remap and no failure flag. ECC was off, so OpenClaw kept unavailable DRAM error counts as `N/A`.
+
+Now the next alert has a baseline. I can check for a change in the remap count while the training data stays private.
 
 ## What you see in the film
 
